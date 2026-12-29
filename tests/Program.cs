@@ -30,7 +30,30 @@ void Run(double seconds, params Area[] windows)
         cat.Tick(.025, now, screen, windows, screen);
     }
 }
-Check(cat.Text.Contains("Vardhan") && p.Lines.All(l => l.Contains("Vardhan")), "personalized defaults");
+Check(cat.Text == "Let's get to work.", "short greeting without a name");
+var old = new Preferences { Size = 96, Lines = [
+    "Hello, Vardhan!", "Vardhan, it's {time}.", "Vardhan, snack break?",
+    "Vardhan, do fish think?", "It's {time}, Vardhan. Time for a stretch?",
+    "Vardhan, I caught a pixel.", "Vardhan, am I a .exe?"
+] };
+old.UpgradeMessages();
+Check(old.Lines.SequenceEqual(p.Lines) && old.Size == 96, "upgrade only old stock messages");
+old.Lines = ["My own reminder"];
+old.UpgradeMessages();
+Check(old.Lines.SequenceEqual(["My own reminder"]), "keep custom lines");
+var coach = new Cat(new Preferences { IntervalMinutes = 1, Climbing = false, Y = 880 }, new Random(7));
+var messages = new List<string>();
+for (int i = 0; i < 36000 && messages.Count < 24; i++)
+{
+    string previous = coach.Text;
+    coach.Tick(.1, now, screen, [], screen);
+    if (previous == "" && coach.Text != "") messages.Add(coach.Text);
+}
+Check(messages.Count == 24 && messages.Chunk(12).All(c => c.Distinct().Count() == 12),
+    "two full cycles of unique lines");
+Check(messages.Select((s,i) => s.Contains("Vardhan") == ((i+1)%6 == 0)).All(v => v),
+    "only every sixth scheduled default uses Vardhan");
+Check(messages.All(s => s.Length <= 24 && !s.Contains('{')), "compact lines with expanded placeholders");
 Run(.8, ledge);
 Check(cat.Y == 320, "lands on window");
 var x = cat.X;
@@ -56,21 +79,21 @@ Run(4);
 Check(!cat.Sleeping && cat.Frame != Pose.Point && cat.Text == "", "timed wake with no notification backlog");
 cat.Notify();
 Run(3);
-Check(cat.Frame == Pose.Point && cat.Text.Contains("Vardhan") && cat.Right, "points near notification area");
+Check(cat.Frame == Pose.Point && cat.Text == "Heads up." && cat.Right, "points near notification area");
 cat.Quiet(DateTimeOffset.MaxValue);
 Check(cat.Text == "" && cat.Frame == Pose.Snooze, "snooze preempts active alert");
 cat.WakeUp();
 Run(3);
 cat.Interact(Pose.Bonk);
 Run(.6);
-Check(cat.Frame == Pose.Bonk, "bonk reaction");
+Check(cat.Frame == Pose.Bonk && cat.Text == "Still standing.", "bonk reaction");
 Run(1);
 Check(cat.Frame == Pose.Sulk, "sulks after bonk");
 cat.Interact(Pose.Eat);
 Run(1);
-Check(cat.Frame == Pose.Eat, "feed");
+Check(cat.Frame == Pose.Eat && cat.Text == "Fueled up.", "feed");
 Run(2);
-Check(cat.Frame == Pose.Happy, "happy after feeding");
+Check(cat.Frame == Pose.Pet, "content after feeding");
 p.Alerts = true;
 Check(p.Matches("Google Antigravity") && !p.Matches("Other"), "app selection");
 p.Lines = ["Hey {name}, it's {time}"];

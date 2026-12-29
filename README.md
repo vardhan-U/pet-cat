@@ -2,7 +2,7 @@
 
 [Download Pippin for Windows 11 x64](https://github.com/vardhan-U/demo-repo/raw/refs/heads/main/downloads/Pippin-Windows-x64.zip) · [Save the offline animation preview](https://github.com/vardhan-U/demo-repo/blob/main/downloads/Pippin-preview.html)
 
-A grey and white pixel kitten for Vardhan. Pippin uses a transparent WPF window, follows visible window edges, and runs entirely on your computer. This is an unsigned x64 development build. The Windows app was cross-compiled on Linux. Native window behavior, package registration and sign-in still need Windows testing.
+A slate-grey and white pixel kitten with a rust-red neckerchief. Pippin uses a transparent WPF window, follows visible window edges, and runs entirely on your computer. This is an unsigned x64 development build. The Windows app was cross-compiled on Linux. Native window behavior, package registration and sign-in still need Windows testing.
 
 ## Install once
 
@@ -27,6 +27,12 @@ Choose **Notifications → Test pointing** to try the animation without granting
 On a registered installation, choose **Notifications → Request access** and allow access in Windows. **Choose apps** accepts comma-separated parts of sender display names, defaulting to Antigravity. An asterisk selects all senders. Pippin checks for new Windows toast notifications every two seconds when enabled, compares sender names locally, and doesn't read message text or save notification history. The optional sound uses a system chime.
 
 Pippin points toward the usual bottom-right notification area of the primary display. Any matching toast can trigger it. It cannot tell whether an app has finished working, detect an in-app-only ping or guarantee a banner is still visible. Very short-lived toasts may be missed. Fullscreen and quiet-state checks are best effort.
+
+## Messages and actions
+
+Pippin cycles through 12 short lines, with your name appearing every sixth scheduled message. Alerts and right-click reactions stay brief and name-free. The compact bubble fits up to two lines. Keep custom text short to avoid truncation. Updating replaces the original stock message list and keeps edited lists.
+
+The 27 poses include six everyday actions, seven for exploring and falling, five goofy ones, two for rest and seven interactions. The three goofy routines are a wiggle and pounce, a sprint followed by a sit, and a tail chase followed by a box break.
 
 ## Activity budget
 

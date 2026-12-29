@@ -44,10 +44,13 @@ internal sealed class Companion : Application
     readonly Image sprite = new() { Stretch = System.Windows.Media.Stretch.Fill };
     readonly TextBlock words = new()
     {
-        FontFamily = new("Consolas"),
-        FontSize = 14,
-        FontWeight = FontWeights.Bold,
-        Foreground = Brushes.MidnightBlue,
+        FontFamily = new("Segoe UI"),
+        FontSize = 12,
+        FontWeight = FontWeights.SemiBold,
+        Foreground = Brushes.WhiteSmoke,
+        MaxWidth = 144,
+        MaxHeight = 34,
+        TextAlignment = TextAlignment.Center,
         TextWrapping = TextWrapping.Wrap,
         TextTrimming = TextTrimming.CharacterEllipsis,
         VerticalAlignment = VerticalAlignment.Center,
@@ -114,11 +117,9 @@ internal sealed class Companion : Application
         bubble.Content = new Border
         {
             Child = words,
-            Background = Brushes.FloralWhite,
-            BorderBrush = Brushes.MidnightBlue,
-            BorderThickness = new Thickness(2),
-            CornerRadius = new CornerRadius(10),
-            Padding = new Thickness(7, 2, 7, 2)
+            Background = new SolidColorBrush(Color.FromRgb(32, 41, 49)),
+            CornerRadius = new CornerRadius(5),
+            Padding = new Thickness(7, 3, 7, 3)
         };
         Desktop.Prepare(pet, false);
         Desktop.Prepare(bubble, true);
@@ -190,7 +191,7 @@ internal sealed class Companion : Application
             previous = cat.Frame;
             poseStart = now;
         }
-        int frame = cat.Sleeping ? 0 : (int)((now - poseStart) * (cat.Frame is Nap or Dream or Idle ? 4 : 12)) % 12;
+        int frame = cat.Sleeping ? 0 : (int)((now - poseStart) * (cat.Frame is Nap or Idle ? 4 : 12)) % 12;
         sprite.Source = atlas[(int)cat.Frame, frame];
         if (sprite.RenderTransform is not ScaleTransform scale || scale.ScaleX != (cat.Right ? -1 : 1))
         {
@@ -203,7 +204,9 @@ internal sealed class Companion : Application
         {
             words.Text = cat.Text;
             var dpi = VisualTreeHelper.GetDpi(pet).DpiScaleX;
-            int w = (int)(233 * dpi), h = (int)(58 * dpi);
+            words.Measure(new Size(144, 34));
+            int w = (int)Math.Ceiling((Math.Ceiling(words.DesiredSize.Width) + 14) * dpi);
+            int h = (int)Math.Ceiling((Math.Ceiling(words.DesiredSize.Height) + 6) * dpi);
             var x = Math.Clamp(cat.X + (p.Size - w) / 2, area.Left, Math.Max(area.Left, area.Right - w));
             var y = cat.Y - h >= area.Top ? cat.Y - h : cat.Y + p.Size;
             if (!bubble.IsVisible) bubble.Show();

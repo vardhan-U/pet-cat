@@ -6,42 +6,41 @@
 <link rel="icon" href="art/Pippin.ico">
 <style>
 *{box-sizing:border-box}
-:root{--ink:#392732;--cream:#fffaf0;--pink:#ffac9e;--border:2px solid var(--ink)}
-body{margin:0;background:#fcf3e5;color:var(--ink);font:16px system-ui,sans-serif}
+:root{--ink:#18202b;--cream:#fcfbf6;--pink:#ffac9e;--border:2px solid var(--ink)}
+body{margin:0;background:#e7eaeb;color:var(--ink);font:16px system-ui,sans-serif}
 main{width:min(1020px,92%);margin:auto;padding-bottom:42px}
 header,.bar,.controls,nav,.info{display:flex;align-items:center;gap:12px}
 header{padding:24px 0;justify-content:space-between}
-strong{font:900 30px Georgia,serif;letter-spacing:-1px}
+strong{font:900 30px system-ui,sans-serif;letter-spacing:-1px}
 .brand{display:flex;align-items:center;gap:10px}
 .brand img{width:44px;image-rendering:pixelated}
 small,.bar,button,.tag{font:700 14px 'Courier New',monospace}
-small{color:#785e5f}
+small{color:#526071}
 .tag{font-size:12px;text-transform:uppercase;letter-spacing:1.2px}
 .stage{border:var(--border);border-radius:17px;overflow:hidden;box-shadow:4px 5px var(--ink);background:var(--cream)}
-.bar{border-bottom:var(--border);background:#ffb5a7;padding:12px 19px}
-.bar i{width:11px;height:11px;display:block;border-radius:50%;border:var(--border);background:var(--cream);box-shadow:18px 0 #ffdb79,18px 0 0 2px var(--ink);margin-right:23px}
+.bar{border-bottom:var(--border);background:#e79862;padding:12px 19px}
+.bar i{width:11px;height:11px;display:block;border-radius:50%;border:var(--border);background:var(--cream);box-shadow:18px 0 #ffbd43,18px 0 0 2px var(--ink);margin-right:23px}
 .bar span:last-child{margin-left:auto}
 .hero{display:grid;grid-template-columns:55fr 45fr}
-.canvas{min-height:320px;display:grid;place-items:center;position:relative;background:radial-gradient(#e6d5bb 1px,transparent 1.5px) center/18px 18px;border-right:var(--border)}
+.canvas{min-height:320px;display:grid;place-items:center;position:relative;background:radial-gradient(#d8d8cc 1px,transparent 1.5px) center/18px 18px;border-right:var(--border)}
 #big{width:224px;margin:45px 0 30px}
-.sprite{aspect-ratio:1;display:block;background:url(art/sprites.png) no-repeat;image-rendering:pixelated;background-size:1200% 5100%;background-position:var(--frame,0%) var(--row)}
-#bubble{position:absolute;top:24px;background:white;border:var(--border);border-radius:13px;padding:10px 16px;font:700 15px 'Courier New',monospace;box-shadow:2px 2px var(--ink)}
-#bubble:after{content:"";position:absolute;bottom:-7px;left:46%;width:11px;height:11px;transform:rotate(45deg);background:white;border-right:var(--border);border-bottom:var(--border)}
+.sprite{aspect-ratio:1;display:block;background:url(art/sprites.png) no-repeat;image-rendering:pixelated;background-size:1200% var(--sheet-height);background-position:var(--frame,0%) var(--row)}
+#bubble{position:absolute;top:34px;background:#202931;color:whitesmoke;border-radius:5px;padding:3px 7px;font:600 12px/16px "Segoe UI",system-ui,sans-serif;max-width:158px;text-align:center}
 .summary{padding:36px;align-self:center}
-h1{font:900 clamp(32px,4.4vw,54px)/1 Georgia,serif;margin:12px 0;letter-spacing:-1.6px}
-p{font-size:15px;line-height:1.55;max-width:34ch;color:#6a5357;margin:0 0 25px}
+h1{font:900 clamp(32px,4.4vw,54px)/1 system-ui,sans-serif;margin:12px 0;letter-spacing:-1.6px}
+p{font-size:15px;line-height:1.55;max-width:34ch;color:#485765;margin:0 0 25px}
 button{background:var(--cream);color:inherit;border:var(--border);padding:11px 16px;border-radius:10px;cursor:pointer}
 button:hover{background:#ffebd6;transform:translateY(-2px)}
 button:focus-visible{outline:3px solid #4855ad}
-#toggle{min-width:112px;background:#ffdb79;box-shadow:2px 2px}
+#toggle{min-width:112px;background:#ffbd43;box-shadow:2px 2px}
 .info{margin:38px 0 18px;justify-content:space-between}
 .info strong{font-size:24px}
 nav{flex-wrap:wrap;gap:8px;margin-bottom:20px}
-nav button{font-size:13px;border:1.5px solid #795f5a;border-radius:20px;padding:8px 15px;background:transparent}
-nav [aria-pressed=true]{color:#fffaf0;background:var(--ink)}
+nav button{font-size:13px;border:1.5px solid #526071;border-radius:20px;padding:8px 15px;background:transparent}
+nav [aria-pressed=true]{color:#fcfbf6;background:var(--ink)}
 #clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:14px}
-#clips button{display:grid;justify-items:center;gap:12px;padding:12px 3px 15px;border-color:#d7c4b3;font-size:13px}
-#clips button[aria-pressed=true]{background:#ffdbcc;border-color:var(--ink);box-shadow:2px 3px}
+#clips button{display:grid;justify-items:center;gap:12px;padding:12px 3px 15px;border-color:#bec8ca;font-size:13px}
+#clips button[aria-pressed=true]{background:#ffe2b6;border-color:var(--ink);box-shadow:2px 3px}
 #clips .sprite{width:88px}
 @media(max-width:670px){
 .hero{display:block}.canvas{border-right:none;border-bottom:var(--border);min-height:260px}
@@ -52,28 +51,32 @@ nav [aria-pressed=true]{color:#fffaf0;background:var(--ink)}
 <header><div class="brand"><img src="art/logo44.png" alt=""><strong>Pippin</strong></div><small>Windows 11 / Sprite preview</small></header>
 <section class="stage">
 <div class="bar"><i></i><span>Animation studio</span><span id="counter"></span></div>
-<div class="hero"><div class="canvas"><span class="sprite" id="big"></span><div id="bubble">Hello, Vardhan!</div></div>
+<div class="hero"><div class="canvas"><span class="sprite" id="big"></span><div id="bubble">One clean rep.</div></div>
 <div class="summary"><div class="tag" id="category"></div><h1 id="name"></h1>
-<p>Vardhan’s desktop kitten spends 30% of scheduled time getting goofy and 10% resting.</p>
+<p>Pick a pose to see Pippin in motion. Use the arrows to step through the current group.</p>
 <div class="controls"><button id="prev" aria-label="Previous pose">←</button><button id="toggle">Pause</button><button id="next" aria-label="Next pose">→</button></div></div></div>
 </section>
 <div class="info"><strong>Action library</strong><small>12 frames per action</small></div>
 <nav aria-label="Action groups"></nav><div id="clips"></div>
 </main>
 <script>
-const names='Idle|Walk|Run|Sit|Loaf|Stretch|Yawn|Groom|Ear twitch|Tail flick|Look|Sniff|Climb|Perch|Peek|Hang|Jump|Fall|Land|Splat|Scratch|Slide|Balance|Carry|Zoomies|Tail chase|Dizzy|Butt wiggle|Pounce|Miss|Box|Stare|Roll|Collapse|Sneeze|Crab walk|Dance|Startle|Nap|Dream|Wake|Sunbathe|Snooze|Eat|Happy|Bonk|Sulk|Pet|Alert|Point|Play'.split('|')
+const names='Idle|Walk|Run|Sit|Stretch|Groom|Climb|Perch|Fall|Land|Splat|Scratch|Carry|Zoomies|Tail chase|Wiggle|Pounce|Box|Nap|Snooze|Eat|Bonk|Sulk|Pet|Alert|Point|Play'.split('|')
+const quotes=['Win the next minute.', 'Do the hard part first.', 'Finish what you start.', 'One clean rep.', 'Keep your word.', 'Hold steady, Vardhan.', 'Back to work.', 'Steady beats rushed.', 'Make today count.', 'One more step.']
+const reactions={Splat:'Get back up.',Box:'Base camp.',Bonk:'Still standing.',Point:'Heads up.',Eat:'Fueled up.',Pet:'Solid.',Play:'Game on.'}
+const row=i=>100*i/(names.length-1)+'%'
+document.documentElement.style.setProperty('--sheet-height',names.length*100+'%')
 const groups=['Everyday','Explore','Goofy','Rest','Interact']
-const group=i=>groups[[12,24,38,43,51].findIndex(v=>i<v)]
+const group=i=>groups[[6,13,18,20,27].findIndex(v=>i<v)]
 const q=id=>document.querySelector(id)
-let selected=27, frame=0, paused=matchMedia('(prefers-reduced-motion: reduce)').matches, visible=[]
+let selected=3, frame=0, paused=matchMedia('(prefers-reduced-motion: reduce)').matches, visible=[]
 function paint(i){
  selected=i
  q('#category').textContent=group(i)+' / '+String(i+1).padStart(2,'0')
  q('#name').textContent=names[i]
  q('#counter').textContent=(i+1)+' / '+names.length
- q('#big').style.setProperty('--row',i*2+'%')
- q('#bubble').hidden=i===42
- q('#bubble').textContent=({19:'That was intentional.',30:'Vardhan, I live here now.',45:'Vardhan. Betrayal.',49:'Vardhan, look over here!',43:'Excellent service, Vardhan!'})[i]||'Hello, Vardhan!'
+ q('#big').style.setProperty('--row',row(i))
+ q('#bubble').hidden=names[i]==='Snooze'||names[i]==='Nap'
+ q('#bubble').textContent=reactions[names[i]]||quotes[i%quotes.length]
  q('#clips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id==i))
 }
 function filter(g){
@@ -82,7 +85,7 @@ function filter(g){
  q('#clips').replaceChildren(...visible.map(i=>{
    const b=document.createElement('button')
    b.dataset.id=i
-   b.innerHTML='<span class="sprite" style="--row:'+i*2+'%"></span>'+names[i]
+   b.innerHTML='<span class="sprite" style="--row:'+row(i)+'"></span>'+names[i]
    b.onclick=()=>paint(i)
    return b
  }))

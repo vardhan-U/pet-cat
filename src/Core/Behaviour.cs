@@ -32,11 +32,25 @@ public sealed class Preferences
     public double Y { get; set; } = 100;
     public DateTimeOffset? Until { get; set; }
     public int IntervalMinutes { get; set; } = 15;
-    public string[] Lines { get; set; } = [
+    static readonly string[] LegacyLines = [
         "Hello, Vardhan!", "Vardhan, it's {time}.", "Vardhan, snack break?",
         "Vardhan, do fish think?", "It's {time}, Vardhan. Time for a stretch?",
         "Vardhan, I caught a pixel.", "Vardhan, am I a .exe?"
     ];
+
+    public string[] Lines { get; set; } = [
+        "Win the next minute.", "Do the hard part first.", "Finish what you start.",
+        "One clean rep.", "Keep your word.", "Hold steady, {name}.",
+        "It's {time}. Reset.", "Back to work.", "Steady beats rushed.",
+        "Make today count.", "One more step.", "Dig deep, {name}."
+    ];
+
+    // Older installs persisted the full message list, even if the user never edited it.
+    public void UpgradeMessages()
+    {
+        if (Lines == null || Lines.SequenceEqual(LegacyLines)) Lines = new Preferences().Lines;
+    }
+
     public bool Matches(string name) => Alerts && Apps.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
         .Any(x => x == "*" || name.Contains(x, StringComparison.OrdinalIgnoreCase));
 }
@@ -63,6 +77,8 @@ public sealed class Cat
     Area ground, support, target;
     double remaining, speech, nextMessage, speedY, alertTime, reactionTime;
     int lastLine = -1;
+    int[] messageOrder = [];
+    int nextLine;
     bool falling = true, climbing, onRight, pending;
     Pose reaction;
     Activity activity;
@@ -71,21 +87,51 @@ public sealed class Cat
     public Cat(Preferences p, Random rng)
     {
         P = p;
+        P.UpgradeMessages();
         schedule = new(rng);
         random = rng;
         if (Sleeping) Frame = Snooze;
-        else Say("Hello, Vardhan!");
+        else Say("Let's get to work.");
         ResetClock();
     }
     void ResetClock() => nextMessage = Math.Max(1, P.IntervalMinutes) * 60 * (1 + random.NextDouble() * 4 / 3);
     public void ResetMessages()
     {
+        messageOrder = [];
+        nextLine = 0;
+        lastLine = -1;
         Text = "";
         ResetClock();
     }
+    void SayNext(DateTimeOffset now)
+    {
+        // Shuffle without replacement. Keep the two personalized defaults six turns apart.
+        if (nextLine == messageOrder.Length || messageOrder.Length != P.Lines.Length)
+        {
+            messageOrder = Enumerable.Range(0, P.Lines.Length).ToArray();
+            var named = messageOrder.Where(i => P.Lines[i]?.Contains("{name}") == true).ToArray();
+            if (named.Length > 0 && named.Length < messageOrder.Length)
+            {
+                var plain = messageOrder.Except(named).ToArray();
+                random.Shuffle(plain);
+                random.Shuffle(named);
+                int n = 0, p = 0;
+                for (int i = 0; i < messageOrder.Length; i++)
+                    messageOrder[i] = (i + 1) * named.Length / messageOrder.Length > n
+                        ? named[n++] : plain[p++];
+            }
+            else random.Shuffle(messageOrder);
+            if (messageOrder.Length > 1 && messageOrder[0] == lastLine)
+                (messageOrder[0], messageOrder[1]) = (messageOrder[1], messageOrder[0]);
+            nextLine = 0;
+        }
+        lastLine = messageOrder[nextLine++];
+        Say((P.Lines[lastLine] ?? "").Replace("{time}", now.ToString("h:mm tt")).Replace("{name}", "Vardhan"));
+    }
+
     public void Say(string msg)
     {
-        if (!Sleeping && P.Messages) { Text = msg; speech = 5; }
+        if (!Sleeping && P.Messages) { Text = msg; speech = 4; }
     }
     public void Quiet(DateTimeOffset until)
     {
@@ -134,11 +180,11 @@ public sealed class Cat
         reactionTime = action == Box ? 10 : 4;
         Say(action switch
         {
-            Bonk => "Vardhan. Betrayal.",
-            Eat => "Excellent service, Vardhan!",
-            Box => "Vardhan, I live here now.",
-            Pet => "Prrrrr, Vardhan.",
-            _ => "Watch this, Vardhan!"
+            Bonk => "Still standing.",
+            Eat => "Fueled up.",
+            Box => "Base camp.",
+            Pet => "Solid.",
+            _ => "Game on."
         });
     }
     void Drop()
@@ -172,7 +218,7 @@ public sealed class Cat
         {
             reaction = Frame;
             reactionTime = Frame == Splat ? .85 : .22;
-            if (Frame == Splat && random.Next(4) == 0) Say("Vardhan, that was intentional.");
+            if (Frame == Splat && Text.Length == 0 && random.Next(4) == 0) Say("Get back up.");
         }
     }
     void Begin(IReadOnlyList<Area> windows)
@@ -182,14 +228,12 @@ public sealed class Cat
         if ((activity == Activity.Goofy && !P.Goofy) || (activity == Activity.Climb && !P.Climbing)) activity = Activity.Explore;
         routine = activity switch
         {
-            Activity.Rest => random.Next(2) == 0 ? [Nap, Dream, Nap] : [Loaf, Sun, Sun],
-            Activity.Observe => [Sit, Look, Idle, Twitch, Flick],
-            Activity.Groom => [Groom, Stretch, Yawn, Sniff, Wake],
+            Activity.Rest => [Nap],
+            Activity.Observe => [Sit, Idle],
+            Activity.Groom => [Groom, Stretch],
             Activity.Goofy => random.GetItems<Pose[]>([
-                [Wiggle,Pounce,Miss,Stare], [Zoom,Crab,Zoom,Collapse],
-                [Chase,Dizzy,Roll], [Dance,Play,Dance], [Sneeze,Startle,Stare],
-                [Box,Box,Peek], [Run,Jump,Balance,Roll]], 1)[0],
-            _ => [Walk, Run, Walk, Sniff, Walk]
+                [Wiggle, Pounce], [Zoom, Sit], [Chase, Box]], 1)[0],
+            _ => [Walk]
         };
         if (activity != Activity.Climb) return;
         var higher = windows.Where(w => w.Top < Y + Size - 5 && w.Width >= Size).ToArray();
@@ -226,8 +270,8 @@ public sealed class Cat
         Right = wall ? onRight : !onRight;
         if (wall)
         {
-            Frame = remaining > 5 ? Scratch : remaining > 2 ? Climb : Slide;
-            P.Y = Math.Clamp(Y + (Frame == Slide ? 150 : Frame == Climb ? -85 : 0) * dt, screen.Top, screen.Bottom - Size);
+            Frame = remaining > 3 ? Scratch : Climb;
+            P.Y = Math.Clamp(Y + (Frame == Climb ? -85 : 0) * dt, screen.Top, screen.Bottom - Size);
             return;
         }
         Frame = Climb;
@@ -237,7 +281,7 @@ public sealed class Cat
             support = target;
             P.X = onRight ? target.Right - Size : target.Left;
             climbing = false;
-            routine = [Hang, Peek, Perch, Perch, Balance];
+            routine = [Perch, Sit];
             remaining = Math.Max(remaining, 1);
             perchStart = remaining;
         }
@@ -251,12 +295,9 @@ public sealed class Cat
         if ((speech -= dt) <= 0 || !P.Messages) Text = "";
         if ((nextMessage -= dt) <= 0)
         {
-            if (P.Lines is { Length: > 0 } && alertTime <= 0 && reactionTime <= 0)
+            if (P.Messages && P.Lines is { Length: > 0 } && alertTime <= 0 && reactionTime <= 0)
             {
-                int k = random.Next(P.Lines.Length);
-                if (k == lastLine) k = (k + 1) % P.Lines.Length;
-                lastLine = k;
-                Say((P.Lines[k] ?? "").Replace("{time}", now.ToString("h:mm tt")).Replace("{name}", "Vardhan"));
+                SayNext(now);
             }
             ResetClock();
         }
@@ -270,7 +311,7 @@ public sealed class Cat
             P.Y = alertY + (endY - alertY) * progress;
             Right = progress >= 1 || endX > alertX;
             Frame = alertTime > 6.5 ? Alert : progress < 1 ? Run : Point;
-            if (Frame == Point && !pointed) { pointed = true; Say("Vardhan, look over here!"); }
+            if (Frame == Point && !pointed) { pointed = true; Say("Heads up."); }
             if (alertTime <= 0) Drop();
             return;
         }
@@ -293,7 +334,7 @@ public sealed class Cat
             Frame = reaction switch
             {
                 Bonk when reactionTime < 2.8 => Sulk,
-                Eat or Pet when reactionTime < 1.6 => Happy,
+                Eat when reactionTime < 1.6 => Pet,
                 _ => reaction
             };
             return;
@@ -317,7 +358,7 @@ public sealed class Cat
         {
             var duration = activity == Activity.Climb ? perchStart : Slot;
             Frame = routine[Math.Clamp((int)((1 - remaining / duration) * routine.Length), 0, routine.Length - 1)];
-            double speed = Frame switch { Walk or Perch or Crab => 66, Run => 170, Zoom => 410, Jump or Pounce => 125, _ => 0 };
+            double speed = Frame switch { Walk or Perch => 66, Run => 170, Zoom => 410, Pounce => 125, _ => 0 };
             if (speed > 0)
             {
                 P.X = Math.Clamp(X + dt * speed * (Right ? 1 : -1), support.Left, support.Right - Size);
